@@ -1,10 +1,10 @@
 // Run: node qa/shop.spec.cjs (no dependencies)
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..'),source=fs.readFileSync(path.join(root,'game.js'),'utf8');
-const fixture={coins:250000,harvested:140,equipment:{light:3,mist:3,air:3,sensor:3},collections:{normal:90,king:2,punk:7,retired:5},layoutSeed:42,tutorialStep:'done',soundEnabled:false,specialSeedQueued:true,nutrientTrackingVersion:1,nutrientActivePot:null,pots:Array.from({length:24},(_,i)=>({cactusId:i===1?'king':'normal',ready:i>1,stage:i>1?2:0,startedAt:Date.now()-1200000,generation:8}))};
+const fixture={coins:250000,harvested:140,equipment:{light:3,mist:3,air:3,sensor:3},collections:{normal:90,king:2,punk:7,retired:5},layoutSeed:42,tutorialStep:'done',soundEnabled:false,specialSeedQueued:true,nutrientTrackingVersion:1,nutrientActivePot:null,pots:Array.from({length:24},(_,i)=>({cactusId:i===1?'king':'normal',ready:i>1,stage:i>1?2:0,startedAt:Date.now()-1235000,generation:8}))};
 fixture.pots[0].shopSeed='mystery'; // Preserve v302 purchases in their original pots.
 let stored=JSON.stringify(fixture); const elements={};
-const context=vm.createContext({console,Math:Object.create(Math),Date,localStorage:{getItem:()=>stored,setItem:(_,v)=>stored=v},document:{querySelector:s=>elements[s]||(elements[s]={open:false,textContent:'',close:()=>elements.shopClosed=true})},shopDialog:{close:()=>elements.shopClosed=true},equipmentDialog:{close:()=>{}},equipmentTotal:()=>12,playSound:()=>{},renderShop:()=>{},discoveryQueue:[],playNextDiscovery:()=>{},showRarityReveal:()=>{}});
+const context=vm.createContext({navigator:{},console,Math:Object.create(Math),Date,localStorage:{getItem:()=>stored,setItem:(_,v)=>stored=v},document:{querySelector:s=>elements[s]||(elements[s]={open:false,textContent:'',close:()=>elements.shopClosed=true})},shopDialog:{close:()=>elements.shopClosed=true},equipmentDialog:{close:()=>{}},equipmentTotal:()=>12,playSound:()=>{},renderShop:()=>{},discoveryQueue:[],playNextDiscovery:()=>{},showRarityReveal:()=>{}});
 function section(a,b){vm.runInContext(source.slice(source.indexOf(a),source.indexOf(b)),context)}
 vm.runInContext(source.slice(0,source.indexOf('const nursery =')),context);
 section('function growthSeconds()','function rollSpecialSeed()');
@@ -20,27 +20,28 @@ assert.equal(run('state.shopPlant'),null);
 run('selectedShopProduct="fertilizer";buyShopProduct()');
 assert.equal(run('state.coins'),250000,'removed product cannot be purchased');
 run('selectedShopProduct="gold";buyShopProduct()');
-assert.equal(run('state.coins'),200000);
+assert.equal(run('state.coins'),235000);
 assert.equal(elements.shopClosed,true,'purchase returns to cultivation');
 assert.equal(run('state.shopPlant.stage'),0,'sprout appears immediately');
 assert.equal(run('state.shopPlant.shopSeed'),'gold');
 assert.notEqual(run('state.shopPlant.cactusId'),'normal');
 assert.deepEqual(data('state.pots'),fixture.pots,'planting never touches normal pots');
 assert.deepEqual(data('state.collections'),fixture.collections);
-run('buyShopProduct()');assert.equal(run('state.coins'),200000,'occupied pot cannot be overwritten');
+run('buyShopProduct()');assert.equal(run('state.coins'),235000,'occupied pot cannot be overwritten');
 run('state=loadState()');assert.equal(run('state.shopPlant.shopSeed'),'gold');assert.equal(run('state.specialSeedQueued'),true);
 run('state.shopPlant.startedAt=Date.now()-3600001;refreshNaturalGrowth()');
 assert.equal(run('state.shopPlant.ready'),true);
-run('buyShopProduct()');assert.equal(run('state.coins'),200000,'ready plant cannot be overwritten');
+run('buyShopProduct()');assert.equal(run('state.coins'),235000,'ready plant cannot be overwritten');
 const id=run('state.shopPlant.cactusId'),reward=run('cactusType(state.shopPlant.cactusId).reward');
 run('harvestDedicatedPot()');
-assert.equal(run('state.shopPlant'),null);assert.equal(run('state.coins'),200000+reward);assert.equal(run('state.harvested'),141);
+assert.equal(run('state.shopPlant'),null);assert.equal(run('state.coins'),235000+reward);assert.equal(run('state.harvested'),141);
 assert.equal(run('state.collections['+JSON.stringify(id)+']'),(fixture.collections[id]||0)+1);
 assert.deepEqual(data('state.pots'),fixture.pots);
-run('harvestDedicatedPot()');assert.equal(run('state.coins'),200000+reward,'double harvest rejected');
+run('harvestDedicatedPot()');assert.equal(run('state.coins'),235000+reward,'double harvest rejected');
 run('selectedShopProduct="silver";buyShopProduct()');
 assert.equal(run('state.shopPlant.shopSeed'),'silver');
-run('state.shopPlant.startedAt=Date.now()-7200000;save();state=loadState();refreshNaturalGrowth()');
+assert.equal(run('state.coins'),235000 + reward - 5000,'silver seed costs 5000 coins');
+run('state.shopPlant.startedAt=Date.now()-7235000;save();state=loadState();refreshNaturalGrowth()');
 assert.equal(run('state.shopPlant.ready'),true,'offline growth after reload');
 run('harvestDedicatedPot();state.coins=10;buyShopProduct()');
 assert.equal(run('state.coins'),10);assert.equal(run('state.shopPlant'),null);
@@ -52,7 +53,11 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSy
 for(const id of ['shopDialog','shopOpen','shopClose','shopCoins','shopProducts','shopHint','shopBuy','shopFeedback','dedicatedPot','dedicatedPlant','dedicatedStatus'])assert.ok(html.includes('id="'+id+'"'));
 assert.ok(!html.includes('id="shopPot"'));
 assert.ok(html.indexOf('id="dedicatedPot"')>html.indexOf('id="nursery"'));
-for(const file of ['game.js?v=321','styles.css?v=321']){assert.ok(html.includes(file));assert.ok(sw.includes(file))}
+for (const file of ['game.js', 'styles.css']) {
+  const url = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(match => match[1]).find(url => url.split('?')[0] === file);
+  assert.ok(url, file + ' is loaded by the game');
+  assert.ok(sw.includes('"./' + url + '"'), file + ' is cached with its current version');
+}
 assert.equal(run('SHOP_PRODUCTS.length'),2);
 assert.ok(source.includes('nutrientButton.innerHTML = \'<img src="assets/rare-nutrient-crate-bold.png"'));
 assert.equal(run('STORAGE'),'cactus-line-v4');
