@@ -1180,36 +1180,32 @@ function shuffle(items) {
   return items;
 }
 
-function makeQuestion(questionIndex) {
-  let a;
-  let b;
-  let correct;
-  let symbol;
-  if (questionIndex >= 8) {
-    b = randomInt(2, 9);
-    correct = randomInt(2, 9);
-    a = b * correct;
-    symbol = "÷";
-  } else if (questionIndex >= 5) {
-    a = randomInt(2, 9);
-    b = randomInt(2, 9);
-    correct = a * b;
-    symbol = "×";
+function makeQuestion(questionIndex, advanced) {
+  // Build a sum and its inverse so subtraction never produces a negative number.
+  let first;
+  let second;
+  if (!advanced) {
+    first = randomInt(1, 9);
+    second = randomInt(1, 10 - first);
+  } else if (questionIndex <= 4) {
+    first = randomInt(2, 9);
+    second = randomInt(11 - first, 9);
   } else {
-    const minus = Math.random() < .45;
-    a = randomInt(3, 18);
-    b = randomInt(1, 9);
-    if (minus && b > a) { const swap = a; a = b; b = swap; }
-    correct = minus ? a - b : a + b;
-    symbol = minus ? "−" : "＋";
+    first = randomInt(11, 79);
+    second = randomInt(11, Math.min(49, 99 - first));
   }
-  const choices = new Set([correct]);
-  while (choices.size < 3) {
-    const range = symbol === "×" ? 9 : 4;
-    const candidate = correct + randomInt(-range, range);
-    if (candidate >= 0) choices.add(candidate);
+  const sum = first + second;
+  const subtract = questionIndex % 2 === 0;
+  const correct = subtract ? first : sum;
+  const text = subtract ? sum + "−" + second : first + "＋" + second;
+  const nearby = [];
+  const limit = advanced ? 99 : 10;
+  for (let value = Math.max(0, correct - 4); value <= Math.min(limit, correct + 4); value++) {
+    if (value !== correct) nearby.push(value);
   }
-  return { text: a + symbol + b + "＝？", correct: correct, choices: shuffle(Array.from(choices)) };
+  const choices = shuffle(nearby).slice(0, 2);
+  choices.push(correct);
+  return { text: text + "＝？", correct, choices: shuffle(choices) };
 }
 
 const mathDialog = document.querySelector("#mathDialog");
@@ -1271,7 +1267,7 @@ document.addEventListener("visibilitychange", function () {
 function showQuestion() {
   stopQuestionTimer();
   pausedRemaining = 0;
-  const q = makeQuestion(challenge.answered + 1);
+  const q = makeQuestion(challenge.answered + 1, challenge.advanced);
   currentQuestion = q;
   questionNumber.textContent = (challenge.answered + 1) + " / 10";
   score.textContent = challenge.correct;
@@ -1395,7 +1391,12 @@ function beginMathChallenge(practice = false) {
     hideTutorial();
     save();
   }
-  challenge = { answered: 0, correct: 0, layoutSeed: state.layoutSeed }; showQuestion(); mathDialog.showModal();
+  challenge = {
+    answered: 0, correct: 0, layoutSeed: state.layoutSeed,
+    advanced: document.querySelector("#levelAdvanced").checked
+  };
+  showQuestion();
+  mathDialog.showModal();
 }
 document.querySelector("#mathClose").addEventListener("click", function () { mathDialog.close(); });
 document.querySelector("#resultClose").addEventListener("click", function () {
@@ -1690,7 +1691,7 @@ if ("serviceWorker" in navigator) {
   }
   navigator.serviceWorker.addEventListener("message", function (event) {
     if (event.data && event.data.type === "CACTUS_CHECK_PAGE_VERSION" && event.ports[0]) {
-      event.ports[0].postMessage({ version: "338" });
+      event.ports[0].postMessage({ version: "339" });
     }
   });
   window.addEventListener("load", function () {

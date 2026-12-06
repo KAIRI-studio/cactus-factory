@@ -12,6 +12,12 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="preload" as="image" href="assets/kairi-studio-logo.png" fetchpriority="high" />
   <style id="launch-critical">html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff}.game[aria-hidden="true"],#titleScreen[hidden]{display:none!important}body.launching{background:#fff}#brandSplash{position:fixed;z-index:1000;inset:-2px;display:flex;align-items:center;justify-content:center;width:auto;max-width:none;height:auto;min-height:calc(var(--factory-layout-height,100dvh) + 4px);margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#fff}#brandSplash.brand-splash img{width:min(32%,150px);height:auto}
+    .math-level{display:flex;gap:6px;margin:0 0 10px;padding:6px;border:1px solid #78927a;border-radius:10px;background:#eff5e8;color:#203d2e}
+    .math-level legend{padding:0 6px;background:#eff5e8;border-radius:4px;font-size:13px;font-weight:bold}
+    .math-level label{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;min-height:46px;border:1px solid #a8b8a2;border-radius:6px;cursor:pointer;font-weight:bold}
+    .math-level label:has(:checked){background:#d2e9be;border-color:#426849}
+    .math-level input{margin:0;accent-color:#346444}
+    .math-level small{display:block;font-size:11px}
     @media (min-width:601px){
       #brandSplash.brand-splash img{width:min(36%,180px)}
     }
@@ -21,7 +27,7 @@
   <link rel="preload" as="image" type="image/webp" href="assets/title-start-v2.webp" />
   <link rel="stylesheet" href="styles.css?v=334" />
   <link rel="stylesheet" href="title-v3.css?v=334" />
-  <script src="game.js?v=viewport-stable1" defer></script>
+  <script src="game.js?v=arithmetic339" defer></script>
   <link rel="stylesheet" href="install.css?v=330" />
   <style>
     body{zoom:var(--factory-scale,1)}
@@ -97,7 +103,7 @@
   </style>
   <script src="install.js?v=300" defer></script>
 <script src="analytics.js?v=family2" data-site="cactus-factory" defer></script>
-<meta name="description" content="たし算・ひき算・かけ算・わり算を10問練習しながら、サボテンを育てて集める無料ゲーム。">
+<meta name="description" content="小学1・2年生向けのたし算・ひき算を10問練習しながら、サボテンを育てて集める無料ゲーム。">
 <style>
 a.title-guide{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:650;line-height:1.35;text-align:center;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 a.title-guide:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -277,6 +283,10 @@ a.title-guide:focus-visible{outline:2px solid currentColor;outline-offset:2px}
       <form method="dialog"><button class="close" type="submit" aria-label="もどる">×</button></form>
       <h2 id="mathIntroTitle"><img src="assets/math-heading-v2.webp" alt="けいさんチャレンジ" /></h2>
       <p id="mathIntroDescription">10もんの けいさん。あそびかたを えらぼう！</p>
+      <fieldset class="math-level"><legend>もんだいの むずかしさ</legend>
+        <label><input type="radio" name="level" checked> <span>やさしい<small>10までの かず</small></span></label>
+        <label><input type="radio" name="level" id="levelAdvanced"> <span>むずかしい<small>くりあがり・2けた</small></span></label>
+      </fieldset>
       <div class="math-mode-options">
         <button type="button" id="mathStart"><strong>じかんあり</strong><small>1もん 5びょう</small><span aria-hidden="true">›</span></button>
         <button type="button" id="mathPractice"><strong>じかんなし</strong><small>じぶんの ペースで れんしゅう</small><span aria-hidden="true">›</span></button>
