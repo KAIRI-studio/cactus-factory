@@ -1,7 +1,7 @@
 const APP_VERSION = "340";
-const CACHE_NAME = "cactus-factory-arithmetic340";
+const CACHE_NAME = "cactus-factory-arithmetic340-button2";
 const APP_FILES = [
-  "./cloud-save.js?v=1",
+  "./cloud-save.js?v=2",
   "./assets/shop-background-v315.webp",
   "./assets/shop-heading-v314.webp",
   "./",
