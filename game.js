@@ -154,6 +154,7 @@ function save() {
   }
   savedSnapshot = JSON.stringify(state);
   localStorage.setItem(STORAGE, savedSnapshot);
+  document.dispatchEvent(new Event("kairi-save"));
 }
 
 function syncSavedState() {
@@ -1691,7 +1692,7 @@ if ("serviceWorker" in navigator) {
   }
   navigator.serviceWorker.addEventListener("message", function (event) {
     if (event.data && event.data.type === "CACTUS_CHECK_PAGE_VERSION" && event.ports[0]) {
-      event.ports[0].postMessage({ version: "339" });
+      event.ports[0].postMessage({ version: "340" });
     }
   });
   window.addEventListener("load", function () {

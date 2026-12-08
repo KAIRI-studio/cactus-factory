@@ -1,0 +1,10 @@
+// Add inside match /databases/{database}/documents in the shared Firestore rules.
+// The unlisted document address derives from a per-game 128-bit recovery secret.
+match /kairiGameSaves/{id} {
+  allow get: if request.auth != null && id.matches('^[0-9a-f]{64}$');
+  allow create, update: if request.auth != null && id.matches('^[0-9a-f]{64}$')
+    && request.resource.data.keys().hasOnly(['hash', 'iv', 'data'])
+    && request.resource.data.hash is string && request.resource.data.hash.matches('^[0-9a-f]{64}$')
+    && request.resource.data.iv is bytes && request.resource.data.iv.size() == 12
+    && request.resource.data.data is bytes && request.resource.data.data.size() <= 131072;
+}

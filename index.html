@@ -27,7 +27,7 @@
   <link rel="preload" as="image" type="image/webp" href="assets/title-start-v2.webp" />
   <link rel="stylesheet" href="styles.css?v=334" />
   <link rel="stylesheet" href="title-v3.css?v=334" />
-  <script src="game.js?v=arithmetic339" defer></script>
+  <script src="game.js?v=arithmetic340" defer></script>
   <link rel="stylesheet" href="install.css?v=330" />
   <style>
     body{zoom:var(--factory-scale,1)}
@@ -110,7 +110,11 @@ a.title-guide:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 #titleScreen .title-guide{margin-top:10px;color:#fff9db;background:#193a2de8;border:1px solid #d4bd72}
 </style>
 <link rel="canonical" href="https://kairi-studio.github.io/cactus-factory/">
-</head>
+<style>
+ #openCloudSave,#cloudDialog button{font:inherit;font-weight:bold;border:1px solid #786a52;border-radius:8px;background:#fff9e8;color:#403322;padding:6px 12px;cursor:pointer}
+ #cloudDialog{box-sizing:border-box;width:min(90vw,380px);max-height:85dvh;overflow:auto;border:2px solid #786a52;border-radius:14px;background:#fffcf3;color:#332c22;padding:18px;text-align:left;font:16px/1.4 system-ui}
+ #cloudDialog:not([open]){display:none}#cloudDialog::backdrop{background:#0009}#cloudDialog output,#cloudDialog input{display:block;width:100%;box-sizing:border-box;margin:5px 0 10px;padding:6px;font:16px monospace;overflow-wrap:anywhere;user-select:text}#cloudDialog output{background:#eee9dc}#cloudDialog h2{margin:0}#cloudDialog p{margin:10px 0}
+ </style></head>
 <body class="launching">
   <audio id="bgmAudio" src="assets/audio/sunlight-bgm.mp3" preload="auto" loop hidden></audio>
   <section class="brand-splash" id="brandSplash" aria-label="KAIRI studio">
@@ -133,7 +137,7 @@ a.title-guide:focus-visible{outline:2px solid currentColor;outline-offset:2px}
       <h1 class="sr-only">サボテン工場</h1>
       <img class="title-logo" src="assets/title-logo-v3.webp" alt="サボテン工場 CACTUS FACTORY" />
       <button class="start-game" id="startGameButton" type="button" aria-label="はじめる" disabled><img src="assets/title-start-v2.webp" alt="" aria-hidden="true" /></button>
-      <a class="title-guide" href="/castor/cactus-factory.html">あそびかた・学べること</a>
+      <button type="button" id="openCloudSave">セーブ・復元</button><a class="title-guide" href="/castor/cactus-factory.html">あそびかた・学べること</a>
     </div>
   </section>
   <div class="screen-shutter" id="screenShutter" aria-hidden="true"><i></i><i></i><span>CACTUS FACTORY</span></div>
@@ -422,5 +426,11 @@ a.title-guide:focus-visible{outline:2px solid currentColor;outline-offset:2px}
     </section>
   </dialog>
   <!-- release-v339 -->
-</body>
+<dialog id="cloudDialog" aria-labelledby="cloudHeading"><h2 id="cloudHeading">セーブ・復元</h2>
+<p>進みぐあいを自動で保存します。端末を変える前に、このゲームのコードをスクショしてね。</p>
+<strong>あなたの復元コード</strong><output aria-label="あなたの復元コード"></output>
+<p>コードはいつでもここで見られます。ほかの人には見せないでね。</p>
+<label>前の記録をもどす<input aria-label="前の記録の復元コード" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="復元コード"></label>
+<button type="button" data-restore>コードで復元</button><p role="status">クラウド保存を確認中…</p>
+<button type="button" data-close>とじる</button></dialog><script defer src="./cloud-save.js?v=1" data-game="cactus-factory"></script></body>
 </html>
