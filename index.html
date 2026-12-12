@@ -18,21 +18,21 @@
     .math-level label:has(:checked){background:#d2e9be;border-color:#426849}
     .math-level input{margin:0;accent-color:#346444}
     .math-level small{display:block;font-size:11px}
-    @media (min-width:601px){
+    @media (min-width:601px) and (not ((pointer:coarse) and (orientation:landscape) and (max-height:600px))){
       #brandSplash.brand-splash img{width:min(36%,180px)}
     }
   </style>
   <link rel="preload" as="image" type="image/webp" href="assets/title-hero-v3.webp" />
   <link rel="preload" as="image" type="image/webp" href="assets/title-logo-v3.webp" />
   <link rel="preload" as="image" type="image/webp" href="assets/title-start-v2.webp" />
-  <link rel="stylesheet" href="styles.css?v=334" />
-  <link rel="stylesheet" href="title-v3.css?v=334" />
-  <script src="game.js?v=arithmetic340" defer></script>
+  <link rel="stylesheet" href="styles.css?v=phone-rotation" />
+  <link rel="stylesheet" href="title-v3.css?v=phone-rotation" />
+  <script src="game.js?v=phone-rotation" defer></script>
   <link rel="stylesheet" href="install.css?v=330" />
   <style>
     body{zoom:var(--factory-scale,1)}
     /* Fill the phone viewport with artwork and keep controls inside its safe area. */
-    @media (max-width:600px){
+    @media((max-width:600px) or ((pointer:coarse) and (orientation:landscape) and (max-height:600px))){
       :root{
         --factory-height:var(--factory-layout-height,100dvh);
         --factory-mobile-top:calc(env(safe-area-inset-top) / var(--factory-scale,1));
@@ -58,7 +58,7 @@
       .game:has(.factory-guide:not([hidden])) .factory-progress-chip{bottom:calc(224px + var(--factory-mobile-bottom))!important}
       .onboarding-tip.stage-math,.onboarding-tip.stage-equipment{bottom:calc(112px + var(--factory-mobile-bottom))}
     }
-    @media (max-width:600px) and (max-height:700px){
+    @media((max-width:600px) or ((pointer:coarse) and (orientation:landscape) and (max-height:600px))) and (max-height:700px){
       :root{--factory-console-gap:9px}
       .actions.factory-console{bottom:calc(9px + var(--factory-mobile-bottom))}
       .factory-guide{bottom:calc(108px + var(--factory-mobile-bottom))}
@@ -82,7 +82,7 @@
       border-radius:8px;
       background:#eef4e4eb;
     }
-    @media (min-width:601px){
+    @media (min-width:601px) and (not ((pointer:coarse) and (orientation:landscape) and (max-height:600px))){
       #zukanDialog .station-glass-zukan{
         --zukan-desktop-room:clamp(24px,calc(var(--factory-layout-height,100svh) * .6 - 482.4px),112px);
         flex-basis:calc(552px + var(--zukan-desktop-room))!important;

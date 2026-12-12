@@ -197,7 +197,8 @@ const equipmentLevelText = document.querySelector("#equipmentLevelText");
 const specialNutrient = document.querySelector("#specialNutrient");
 const game = document.querySelector(".game");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const desktopFactory = window.matchMedia("(min-width:601px)");
+const phoneLandscape = window.matchMedia("((pointer:coarse) and (orientation:landscape) and (max-height:600px))");
+const desktopFactory = window.matchMedia("(min-width:601px) and (not ((pointer:coarse) and (orientation:landscape) and (max-height:600px)))");
 const desktopFactoryHeight = 990;
 const mobileFactoryHeight = 740;
 const mobileBrowser=window.matchMedia('(pointer: coarse) and (display-mode: browser)').matches &&
@@ -227,7 +228,7 @@ function fitFactoryViewport() {
     const layoutHeight = Math.max(mobileFactoryHeight, viewportHeight);
     factoryScale = viewportHeight / layoutHeight;
     style.setProperty("--factory-layout-height", layoutHeight + "px");
-    style.setProperty("--factory-mobile-width", document.documentElement.clientWidth / factoryScale + "px");
+    style.setProperty("--factory-mobile-width", (phoneLandscape.matches ? 390 : document.documentElement.clientWidth / factoryScale) + "px");
   }
 
   if (factoryScale < 1) {
@@ -1692,7 +1693,7 @@ if ("serviceWorker" in navigator) {
   }
   navigator.serviceWorker.addEventListener("message", function (event) {
     if (event.data && event.data.type === "CACTUS_CHECK_PAGE_VERSION" && event.ports[0]) {
-      event.ports[0].postMessage({ version: "340" });
+      event.ports[0].postMessage({ version: "341" });
     }
   });
   window.addEventListener("load", function () {
