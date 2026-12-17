@@ -63,7 +63,20 @@ function cactusType(id) {
   return CACTUS_TYPES.find(function (type) { return type.id === id; }) || CACTUS_TYPES[0];
 }
 
-let savedSnapshot = localStorage.getItem(STORAGE);
+let temporaryFactory = false;
+function temporaryPlay() {
+  if (temporaryFactory) return;
+  temporaryFactory = true;
+  document.dispatchEvent(new Event("factory-storage-unavailable"));
+  const note = document.createElement("p");
+  note.textContent = "いまは きろくを のこせないよ。あそぶことは できるよ。";
+  note.setAttribute("role", "status");
+  note.style.cssText = "position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:2147483647;width:max-content;max-width:94vw;padding:6px 10px;border-radius:12px;font:bold 13px sans-serif;color:#fff;background:#244337;pointer-events:none";
+  document.body.append(note);
+  window.setTimeout(() => note.remove(), 8500);
+}
+let savedSnapshot = null;
+try { savedSnapshot = localStorage.getItem(STORAGE); } catch { temporaryPlay(); }
 let state = loadState(savedSnapshot);
 
 function loadState(snapshot) {
@@ -120,6 +133,7 @@ function loadState(snapshot) {
       return saved;
     }
   } catch {}
+  if (snapshot != null) temporaryPlay();
   return createInitialState();
 }
 
@@ -148,17 +162,23 @@ function createInitialState() {
 }
 
 function save() {
-  if (!navigator.locks && localStorage.getItem(STORAGE) !== savedSnapshot) {
-    syncSavedState();
-    return;
-  }
-  savedSnapshot = JSON.stringify(state);
-  localStorage.setItem(STORAGE, savedSnapshot);
+  if (temporaryFactory) return;
+  try {
+    if (localStorage.getItem(STORAGE) !== savedSnapshot) {
+      syncSavedState();
+      return;
+    }
+    const raw = JSON.stringify(state);
+    localStorage.setItem(STORAGE, raw);
+    savedSnapshot = raw;
+  } catch { temporaryPlay(); return; }
   document.dispatchEvent(new Event("kairi-save"));
 }
 
 function syncSavedState() {
-  const snapshot = localStorage.getItem(STORAGE);
+  if (temporaryFactory) return;
+  let snapshot;
+  try { snapshot = localStorage.getItem(STORAGE); } catch { temporaryPlay(); return; }
   if (snapshot === savedSnapshot) return;
   const oldSoundSetting = state.soundEnabled;
   const oldTutorialStep = state.tutorialStep;
@@ -182,7 +202,14 @@ function withSavedState(action) {
       refreshNaturalGrowth();
       return action(...args);
     };
-    if (navigator.locks) return navigator.locks.request(STORAGE, apply);
+    if (!temporaryFactory && navigator.locks) {
+      let entered = false;
+      return navigator.locks.request(STORAGE, () => { entered = true; return apply(); }).catch(error => {
+        if (entered) throw error;
+        temporaryPlay();
+        return apply();
+      });
+    }
     return apply();
   };
 }
@@ -1680,7 +1707,7 @@ mathDialog.addEventListener("close", function () {
   if (state.tutorialStep === "equipment") scheduleTutorial(180);
 });
 window.addEventListener("storage", function (event) {
-  if (event.storageArea === localStorage && event.key === STORAGE) syncSavedState();
+  if (!temporaryFactory && event.key === STORAGE && event.storageArea === localStorage) syncSavedState();
 });
 render();
 withSavedState(function () { if (savedSnapshot === null) save(); })();
@@ -1693,7 +1720,7 @@ if ("serviceWorker" in navigator) {
   }
   navigator.serviceWorker.addEventListener("message", function (event) {
     if (event.data && event.data.type === "CACTUS_CHECK_PAGE_VERSION" && event.ports[0]) {
-      event.ports[0].postMessage({ version: "341" });
+      event.ports[0].postMessage({ version: "342" });
     }
   });
   window.addEventListener("load", function () {

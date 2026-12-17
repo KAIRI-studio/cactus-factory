@@ -1,7 +1,7 @@
-const APP_VERSION = "341";
-const CACHE_NAME = "cactus-factory-arithmetic340-phone-rotation";
+const APP_VERSION = "342";
+const CACHE_NAME = "cactus-factory-arithmetic342-storage";
 const APP_FILES = [
-  "./cloud-save.js?v=2",
+  "./cloud-save.js?v=save342",
   "./assets/shop-background-v315.webp",
   "./assets/shop-heading-v314.webp",
   "./",
@@ -54,7 +54,7 @@ const APP_FILES = [
   "./assets/equipment-action-upgrade-700.webp",
   "./assets/equipment-action-complete.webp",
   "./title-v3.css?v=phone-rotation",
-  "./game.js?v=phone-rotation",
+  "./game.js?v=save342",
   "./manifest.webmanifest",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",

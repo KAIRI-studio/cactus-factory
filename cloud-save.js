@@ -47,12 +47,21 @@
     output.textContent = meta?.base ? meta.code.toUpperCase().match(/.{4}/g).join('-') : '';
   }
 
+  function disableSync() {
+    clearTimeout(timer);
+    output.textContent = "";
+    status.textContent = "いまは この きかいに ほぞんできないよ。";
+    dialog.querySelector('[data-restore]').disabled = true;
+  }
+  document.addEventListener('factory-storage-unavailable', disableSync);
   function schedule(delay = 1000) {
+    if (temporaryFactory) return disableSync();
     clearTimeout(timer);
     timer = setTimeout(sync, delay);
   }
 
   async function sync() {
+    if (temporaryFactory) return disableSync();
     if (busy) { schedule(); return; }
     busy = true;
     try {
@@ -74,6 +83,7 @@
             const remote = record.exists() ? record.data().hash : null;
             if (remote === hash) return;
             if (remote !== meta.base) throw Error('save-conflict');
+            if (temporaryFactory) throw Error();
             tx.set(ref, {hash, iv:db.Bytes.fromUint8Array(iv), data:db.Bytes.fromUint8Array(new Uint8Array(encrypted))});
           });
           if (metadata()?.code !== meta.code) return;
@@ -117,6 +127,7 @@
         const summary = cactus ? '収穫 ' + saved.harvested + ' 回' : 'なかま ' + saved.owned.length + ' 体';
         if (!confirm(summary + ' の記録で、この端末の進みぐあいを置きかえますか？')) return;
         await lock(saveKey, () => {
+          if (temporaryFactory) throw Error();
           const prior = localStorage.getItem(saveKey);
           localStorage.setItem(saveKey, raw);
           try { persist({code, base:hash}); }
@@ -134,6 +145,7 @@
 
   document.getElementById('openCloudSave').onclick = () => {
     dialog.showModal();
+    if (temporaryFactory) return disableSync();
     showCode(metadata());
     schedule(0);
   };
